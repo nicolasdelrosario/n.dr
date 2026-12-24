@@ -51,7 +51,7 @@ On this portfolio, Hallmark does not mean replacing every page with a new aesthe
 
 ## Where it was tested
 
-I tested this flow while building [Prince Club de Libros](https://prince-club-de-libros.nicolasdelrosario.com/), a catalogue with stock, offers, a wishlist, authentication, images, WhatsApp contact, and administration.
+I tested this flow while building **Prince Club de Libros**, a catalogue with stock, offers, a wishlist, authentication, images, WhatsApp contact, and administration.
 
 The problems appeared at the edges. Authentication recovery did not behave as expected, some image policies blocked valid cases, errors were not handled consistently, and offer selection was not deterministic. None of those could be solved by reading one file or accepting a model's first proposal.
 

@@ -4,5 +4,6 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://www.nicolasdelrosario.com',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  integrations: [sitemap({ i18n: { defaultLocale: 'es', locales: { es: 'es', en: 'en' } } })],
 });

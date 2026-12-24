@@ -1,39 +1,53 @@
 ---
 import LanguageSwitch from './LanguageSwitch.astro';
-const { copy } = Astro.props;
-const isBlog = Astro.url.pathname.includes('/blog');
-const home = copy.locale === 'en' ? '/en/' : '/';
-const blog = copy.locale === 'en' ? '/en/blog/' : '/blog/';
+import { paths, type SiteCopy } from '../data/content';
+
+interface Props {
+  copy: SiteCopy;
+  alternatePath: string;
+}
+
+const { copy, alternatePath } = Astro.props;
+const { home, blog } = paths[copy.locale];
+const { pathname } = Astro.url;
+const isHome = pathname === home;
+const section = (id: string) => (isHome ? `#${id}` : `${home}#${id}`);
+const links = [
+  { href: section('intro'), label: copy.nav.intro, spy: 'intro' },
+  { href: section('work'), label: copy.nav.work, spy: 'work' },
+  { href: section('experience'), label: copy.nav.experience, spy: 'experience' },
+  { href: blog, label: copy.nav.writing, spy: 'writing', current: pathname === blog ? 'page' as const : pathname.startsWith(blog) ? 'true' as const : undefined },
+  { href: section('contact'), label: copy.nav.contact, spy: 'contact' },
+];
 ---
-<aside class="side-rail" aria-label="Primary navigation">
-  <a class="wordmark" href={home} aria-label="Nicolas Del Rosario home">N<span>.</span>DR</a>
-  <nav class="primary-nav">
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-links">{copy.locale === 'en' ? 'Menu' : 'Menú'}</button>
+<header class="side-rail">
+  <a class="wordmark" href={home} aria-label={copy.a11y.home}>N<span>.</span>DR</a>
+  <nav class="primary-nav" aria-label={copy.a11y.primaryNav}>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-links">{copy.a11y.menu}</button>
     <div class="nav-links" id="primary-links">
-    <a href={isBlog ? home : '#intro'}>{copy.nav.intro}</a>
-    <a href={isBlog ? `${home}#work` : '#work'}>{copy.nav.work}</a>
-    <a href={isBlog ? `${home}#experience` : '#experience'}>{copy.nav.experience}</a>
-    <a href={isBlog ? `${home}#contact` : '#contact'}>{copy.nav.contact}</a>
-    <a href={blog}>{copy.nav.blog}</a>
+      {links.map((link) => <a href={link.href} data-spy={isHome ? link.spy : undefined} aria-current={link.current}><span>{link.label}</span></a>)}
     </div>
   </nav>
-  <div class="rail-meta"><LanguageSwitch label={copy.languageName} href={copy.languagePath} /><button class="language-switch theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label={copy.labels.switchToDarkTheme}><span data-theme-label>{copy.labels.switchToDarkTheme}</span></button><span>© 2026</span></div>
-</aside>
+  <div class="rail-meta">
+    <LanguageSwitch copy={copy} href={alternatePath} />
+    <button class="theme-toggle" type="button" data-theme-toggle data-to-dark={copy.labels.switchToDarkTheme} data-to-light={copy.labels.switchToLightTheme}>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor" /></svg>
+      <span data-theme-label>{copy.labels.switchToDarkTheme}</span>
+    </button>
+    <span class="rail-year">© {new Date().getFullYear()}</span>
+  </div>
+</header>
 <script>
   const rail = document.querySelector('.side-rail');
-  const toggle = rail?.querySelector('.nav-toggle');
-  const links = rail?.querySelector('.nav-links');
-  const setOpen = (open) => {
+  const toggle = rail?.querySelector<HTMLButtonElement>('.nav-toggle');
+  const setOpen = (open: boolean) => {
     rail?.classList.toggle('is-nav-open', open);
     toggle?.setAttribute('aria-expanded', String(open));
   };
-  toggle?.addEventListener('click', (event) => {
-    event.stopPropagation();
-    setOpen(!rail?.classList.contains('is-nav-open'));
-  });
-  links?.addEventListener('click', () => setOpen(false));
+  toggle?.addEventListener('click', () => setOpen(!rail?.classList.contains('is-nav-open')));
+  rail?.querySelector('.nav-links')?.addEventListener('click', () => setOpen(false));
   document.addEventListener('click', (event) => {
-    if (rail && !rail.contains(event.target)) setOpen(false);
+    if (rail && !rail.contains(event.target as Node)) setOpen(false);
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && rail?.classList.contains('is-nav-open')) {
@@ -44,4 +58,49 @@ const blog = copy.locale === 'en' ? '/en/blog/' : '/blog/';
   matchMedia('(max-width: 48rem)').addEventListener('change', (event) => {
     if (!event.matches) setOpen(false);
   });
+
+  // Theme: the initial value is applied in <head>; this only handles changes.
+  const root = document.documentElement;
+  const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const themeLabel = themeButton?.querySelector('[data-theme-label]');
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const syncTheme = () => {
+    const isDark = root.dataset.theme === 'dark';
+    if (themeLabel) themeLabel.textContent = (isDark ? themeButton?.dataset.toLight : themeButton?.dataset.toDark) ?? '';
+    if (themeColor) themeColor.content = (isDark ? themeColor.dataset.dark : themeColor.dataset.light) ?? '';
+  };
+  const setTheme = (theme: string) => {
+    root.dataset.theme = theme;
+    syncTheme();
+  };
+  syncTheme();
+  themeButton?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', next); } catch { /* storage can be blocked */ }
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return setTheme(next);
+    root.classList.add('is-theme-changing');
+    document.startViewTransition(() => setTheme(next)).finished.finally(() => root.classList.remove('is-theme-changing'));
+  });
+  // Keep other open tabs in step.
+  addEventListener('storage', (event) => {
+    if (event.key === 'theme' && event.newValue) setTheme(event.newValue);
+  });
+
+  // Mark the section (home) or heading (article) being read.
+  const spies = [...document.querySelectorAll<HTMLElement>('[data-spy]')].flatMap((link) => {
+    const target = document.getElementById(link.dataset.spy ?? '');
+    return target ? [{ link, target }] : [];
+  });
+  const markCurrent = () => {
+    const atBottom = innerHeight + scrollY >= root.scrollHeight - 2;
+    const current = atBottom ? spies.at(-1) : spies.findLast(({ target }) => target.getBoundingClientRect().top <= innerHeight * 0.35);
+    for (const spy of spies) {
+      if (spy === current) spy.link.setAttribute('aria-current', 'true');
+      else spy.link.removeAttribute('aria-current');
+    }
+  };
+  if (spies.length > 0) {
+    markCurrent();
+    addEventListener('scroll', markCurrent, { passive: true });
+  }
 </script>
