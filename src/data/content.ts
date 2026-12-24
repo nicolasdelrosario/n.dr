@@ -24,7 +24,6 @@ export type ExperienceEntry = {
 
 export type SiteCopy = {
   locale: Locale;
-  languageName: string;
   title: string;
   description: string;
   eyebrow: string;
@@ -40,7 +39,7 @@ export type SiteCopy = {
     | 'switchToDarkTheme' | 'switchToLightTheme',
     string
   >;
-  a11y: Record<'skip' | 'primaryNav' | 'home' | 'menu' | 'switchLanguage' | 'newTab', string>;
+  a11y: Record<'skip' | 'primaryNav' | 'home' | 'menu' | 'language' | 'newTab', string>;
   blog: Record<
     'title' | 'description' | 'heading' | 'articleCount' | 'back' | 'contents' | 'updated' | 'minutes' | 'keepReading' | 'otherLanguage' | 'rss',
     string
@@ -51,6 +50,9 @@ export type SiteCopy = {
 
 /** Keeps each "·" attached to the word before it, so no line starts with a dot. */
 export const bindDots = (text: string) => text.replaceAll(' ·', '\u00a0·');
+
+/** Each language is named in its own language, so its readers recognise it. */
+export const languageNames: Record<Locale, string> = { es: 'Español', en: 'English' };
 
 export const SITE_NAME = 'Nicolas Del Rosario';
 
@@ -67,7 +69,6 @@ export const paths: Record<Locale, { home: string; blog: string; rss: string }> 
 export const content: Record<Locale, SiteCopy> = {
   es: {
     locale: 'es',
-    languageName: 'English',
     title: 'Nicolas Del Rosario — Desarrollador Full Stack IA',
     description: 'Portfolio de Nicolas Del Rosario, desarrollador Full Stack IA en Lima, Perú. Software, automatización y productos digitales confiables.',
     eyebrow: 'Desarrollador de software · Lima, Perú',
@@ -102,7 +103,7 @@ export const content: Record<Locale, SiteCopy> = {
       primaryNav: 'Navegación principal',
       home: 'Nicolas Del Rosario, inicio',
       menu: 'Menú',
-      switchLanguage: 'Cambiar idioma',
+      language: 'Idioma',
       newTab: 'se abre en una pestaña nueva',
     },
     blog: {
@@ -131,7 +132,6 @@ export const content: Record<Locale, SiteCopy> = {
   },
   en: {
     locale: 'en',
-    languageName: 'Español',
     title: 'Nicolas Del Rosario — Full-stack software developer in Lima',
     description: 'Portfolio of Nicolas Del Rosario, a full-stack software developer in Lima, Peru. Software, automation and reliable digital products.',
     eyebrow: 'Software developer · Lima, Peru',
@@ -166,7 +166,7 @@ export const content: Record<Locale, SiteCopy> = {
       primaryNav: 'Primary navigation',
       home: 'Nicolas Del Rosario, home',
       menu: 'Menu',
-      switchLanguage: 'Switch language',
+      language: 'Language',
       newTab: 'opens in a new tab',
     },
     blog: {

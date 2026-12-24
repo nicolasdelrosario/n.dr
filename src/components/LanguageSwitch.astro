@@ -1,12 +1,22 @@
 ---
-import type { SiteCopy } from '../data/content';
+import { languageNames, type Locale, type SiteCopy } from '../data/content';
 
 interface Props {
   copy: SiteCopy;
+  /** Path of this same page in the other language. */
   href: string;
 }
 
 const { copy, href } = Astro.props;
-const target = copy.locale === 'es' ? 'en' : 'es';
+const locales: Locale[] = ['es', 'en'];
 ---
-<a class="language-switch" href={href} hreflang={target}><span class="sr-only">{copy.a11y.switchLanguage}: </span><span lang={target}>{copy.languageName}</span></a>
+<div class="language-switch" role="group" aria-label={copy.a11y.language}>
+  {locales.map((locale, index) => (
+    <Fragment>
+      {index > 0 && <span aria-hidden="true">/</span>}
+      {locale === copy.locale
+        ? <span class="language-option" aria-current="true">{locale}<span class="sr-only" lang={locale}> · {languageNames[locale]}</span></span>
+        : <a class="language-option" href={href} hreflang={locale}>{locale}<span class="sr-only" lang={locale}> · {languageNames[locale]}</span></a>}
+    </Fragment>
+  ))}
+</div>

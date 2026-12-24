@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandMark from './BrandMark.astro';
 import ExperienceTimeline from './ExperienceTimeline.astro';
-import LanguageSwitch from './LanguageSwitch.astro';
 import PostList from './PostList.astro';
 import ProjectRow from './ProjectRow.astro';
 import { content, paths, social, type Locale } from '../data/content';
@@ -63,7 +62,6 @@ const posts = await getPosts(locale);
         <li><a href={social.github} target="_blank" rel="noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> ({a11y.newTab})</span></a></li>
         <li><a href={social.linkedin} target="_blank" rel="noreferrer">LinkedIn <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> ({a11y.newTab})</span></a></li>
         <li><a href={copy.cv} download data-astro-prefetch="false">{labels.downloadCv} <span class="arrow" aria-hidden="true">↓</span></a></li>
-        <li><LanguageSwitch copy={copy} href={alternatePath} /></li>
       </ul>
     </div>
   </section>

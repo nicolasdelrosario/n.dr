@@ -154,6 +154,10 @@ main:focus { outline: none; }
 
 .rail-meta { display: grid; justify-items: start; gap: var(--space-1); color: var(--color-muted); }
 .language-switch, .theme-toggle { letter-spacing: var(--tracking-label); text-transform: uppercase; white-space: nowrap; }
+.language-switch { display: inline-flex; align-items: center; margin-left: -0.4rem; }
+.language-option { padding: 0.25rem 0.4rem; }
+/* Same signal as the navigation: ink and accent mark where you are */
+.language-option[aria-current] { color: var(--color-ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
 .theme-toggle { display: inline-flex; align-items: center; gap: 0.5rem; }
 .theme-toggle svg { flex: none; width: 0.85rem; height: 0.85rem; }
 
@@ -341,7 +345,7 @@ a.experience-company:hover { text-decoration: underline; text-decoration-thickne
   html { scroll-padding-top: 5rem; }
 
   .side-rail { position: sticky; inset: 0 0 auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-2); width: 100%; padding: 0 var(--space-3); border-right: 0; border-bottom: var(--border-rule); }
-  .wordmark, .nav-toggle, .rail-meta > :is(a, button) { display: inline-flex; align-items: center; min-height: 3.25rem; }
+  .wordmark, .nav-toggle, .theme-toggle, .language-option { display: inline-flex; align-items: center; min-height: 3.25rem; }
   .primary-nav { order: 3; }
   .rail-meta { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
   .rail-year { display: none; }
