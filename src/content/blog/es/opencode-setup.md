@@ -51,7 +51,7 @@ En este portfolio, por ejemplo, el criterio Hallmark no significa reemplazar cad
 
 ## Dónde se puso a prueba
 
-Probé este flujo al construir [Prince Club de Libros](https://prince-club-de-libros.nicolasdelrosario.com/), un catálogo con stock, ofertas, wishlist, autenticación, imágenes, contacto por WhatsApp y administración.
+Probé este flujo al construir **Prince Club de Libros**, un catálogo con stock, ofertas, wishlist, autenticación, imágenes, contacto por WhatsApp y administración.
 
 Los problemas aparecieron en los bordes. La recuperación de autenticación no se comportaba como esperaba, algunas políticas de imágenes bloqueaban casos válidos, había errores que no estaban manejados de forma consistente y la selección de ofertas no era determinista. Ninguno se resolvía mirando un archivo aislado o aceptando la primera propuesta de un modelo.
 
