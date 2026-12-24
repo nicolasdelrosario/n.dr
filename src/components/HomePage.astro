@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandMark from './BrandMark.astro';
+import ExperienceTimeline from './ExperienceTimeline.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+import PostList from './PostList.astro';
+import ProjectRow from './ProjectRow.astro';
+import { content, paths, social, type Locale } from '../data/content';
+import { getPosts } from '../lib/blog';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = content[locale];
+const { labels, nav, a11y } = copy;
+const alternatePath = paths[locale === 'es' ? 'en' : 'es'].home;
+const posts = await getPosts(locale);
+---
+<BaseLayout copy={copy} title={copy.title} description={copy.description} alternatePath={alternatePath}>
+  <section class="hero" id="intro">
+    <p class="eyebrow">{copy.eyebrow}</p>
+    <div class="hero-grid">
+      <h1>{copy.intro}</h1>
+      <div class="hero-side">
+        <BrandMark />
+        <div class="hero-note"><span class="marker" aria-hidden="true"></span><p>{labels.availability}</p></div>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <span class="hero-count" aria-hidden="true">01—05</span>
+      <a href="#work">{nav.work} <span aria-hidden="true">↓</span></a>
+      <a href={copy.cv} download data-astro-prefetch="false">{labels.downloadCv}</a>
+      <a href="#contact">{labels.email} <span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+
+  <section class="section-rule" id="work">
+    <div class="section-heading"><h2 class="eyebrow">02 / {labels.selected}</h2><p class="section-aside">{copy.projects.length} {labels.projectCount}</p></div>
+    <div class="projects">{copy.projects.map((project) => <ProjectRow project={project} copy={copy} />)}</div>
+  </section>
+
+  <section class="section-rule" id="experience">
+    <div class="section-heading"><h2 class="eyebrow">03 / {nav.experience}</h2></div>
+    <ExperienceTimeline copy={copy} />
+  </section>
+
+  <section class="section-rule" id="writing">
+    <div class="section-heading"><h2 class="eyebrow">04 / {nav.writing}</h2><a class="section-aside" href={paths[locale].blog}>{labels.allArticles} <span aria-hidden="true">→</span></a></div>
+    <PostList posts={posts} locale={locale} />
+  </section>
+
+  <section class="section-rule contact-section" id="contact">
+    <p class="eyebrow">05 / {nav.contact}</p>
+    <div class="contact-grid">
+      <div class="contact-main">
+        <h2>{labels.email}</h2>
+        <a class="contact-email" href={`mailto:${copy.email}`}>{copy.email}</a>
+        <button class="copy-email" type="button" data-copy={copy.email} data-done={labels.emailCopied} hidden><span aria-live="polite">{labels.copyEmail}</span></button>
+      </div>
+      <ul class="contact-links">
+        <li><a href={social.github} target="_blank" rel="noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> ({a11y.newTab})</span></a></li>
+        <li><a href={social.linkedin} target="_blank" rel="noreferrer">LinkedIn <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> ({a11y.newTab})</span></a></li>
+        <li><a href={copy.cv} download data-astro-prefetch="false">{labels.downloadCv} <span class="arrow" aria-hidden="true">↓</span></a></li>
+        <li><LanguageSwitch copy={copy} href={alternatePath} /></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const label = button?.querySelector('span');
+  if (button && label && navigator.clipboard) {
+    const idle = label.textContent;
+    let timer: ReturnType<typeof setTimeout>;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+      } catch {
+        return; // The mailto link next to it still works.
+      }
+      label.textContent = button.dataset.done ?? idle;
+      clearTimeout(timer);
+      timer = setTimeout(() => { label.textContent = idle; }, 2400);
+    });
+  }
+</script>

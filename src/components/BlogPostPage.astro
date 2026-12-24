@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from './PostList.astro';
+import { SITE_NAME, content, paths } from '../data/content';
+import { formatDate, getPosts, readingMinutes, type Post } from '../lib/blog';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, description, date, updated, author, language, alternate } = post.data;
+const { Content, headings } = await render(post);
+const copy = content[language];
+const sections = headings.filter((heading) => heading.depth === 2);
+const others = (await getPosts(language)).filter((other) => other.id !== post.id);
+---
+<BaseLayout copy={copy} title={`${title} — ${SITE_NAME}`} socialTitle={title} description={description} alternatePath={alternate} article={{ date, updated, author }}>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="blog-shell">
+    <header class="blog-header">
+      <a class="blog-back" href={paths[language].blog}><span aria-hidden="true">←</span> {copy.blog.back}</a>
+      <h1>{title}</h1>
+      <p class="blog-description">{description}</p>
+      <p class="blog-meta">
+        <span>{author}</span>
+        <time datetime={date.toISOString()}>{formatDate(date, language)}</time>
+        {updated && <span>{copy.blog.updated} <time datetime={updated.toISOString()}>{formatDate(updated, language)}</time></span>}
+        <span>{readingMinutes(post)} {copy.blog.minutes}</span>
+        <a href={alternate} hreflang={language === 'es' ? 'en' : 'es'} lang={language === 'es' ? 'en' : 'es'}>{copy.blog.otherLanguage}</a>
+      </p>
+    </header>
+    <div class="article-grid">
+      <aside class="toc">
+        <details>
+          <summary>{copy.blog.contents}</summary>
+          <nav aria-label={copy.blog.contents}>
+            <ol>{sections.map((heading) => <li><a href={`#${heading.slug}`} data-spy={heading.slug}>{heading.text}</a></li>)}</ol>
+          </nav>
+        </details>
+        <script is:inline>if (matchMedia('(min-width: 75rem)').matches) document.querySelector('.toc details').open = true;</script>
+      </aside>
+      <article class="blog-article"><Content /></article>
+    </div>
+    {others.length > 0 && (
+      <section class="keep-reading" aria-labelledby="keep-reading-title">
+        <h2 class="eyebrow" id="keep-reading-title">{copy.blog.keepReading}</h2>
+        <PostList posts={others} locale={language} />
+      </section>
+    )}
+  </div>
+</BaseLayout>

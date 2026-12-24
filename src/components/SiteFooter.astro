@@ -1,0 +1,14 @@
+---
+import { paths, type SiteCopy } from '../data/content';
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+---
+<footer class="site-footer">
+  <p>{copy.footer}</p>
+  <p>{copy.location}</p>
+  <a href={paths[copy.locale].rss} data-astro-prefetch="false">{copy.blog.rss}</a>
+</footer>

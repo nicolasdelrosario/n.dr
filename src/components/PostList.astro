@@ -1,0 +1,24 @@
+---
+import { content, type Locale } from '../data/content';
+import { formatDate, postPath, readingMinutes, type Post } from '../lib/blog';
+
+interface Props {
+  posts: Post[];
+  locale: Locale;
+}
+
+const { posts, locale } = Astro.props;
+const { labels, blog } = content[locale];
+---
+<ul class="post-list">
+  {posts.map((post) => (
+    <li class="post-row reveal">
+      <p class="post-meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, locale)}</time><span>{readingMinutes(post)} {blog.minutes}</span></p>
+      <div class="post-copy">
+        <h3><a href={postPath(post)}>{post.data.title}</a></h3>
+        <p>{post.data.description}</p>
+      </div>
+      <span class="post-cue" aria-hidden="true">{labels.readArticle} <span class="arrow">→</span></span>
+    </li>
+  ))}
+</ul>

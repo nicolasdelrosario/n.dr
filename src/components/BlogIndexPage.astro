@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from './PostList.astro';
+import { SITE_NAME, content, paths, type Locale } from '../data/content';
+import { getPosts } from '../lib/blog';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = content[locale];
+const posts = await getPosts(locale);
+---
+<BaseLayout copy={copy} title={`${copy.blog.title} — ${SITE_NAME}`} description={copy.blog.description} alternatePath={paths[locale === 'es' ? 'en' : 'es'].blog}>
+  <div class="blog-shell">
+    <header class="blog-header">
+      <p class="eyebrow">{posts.length} {copy.blog.articleCount} · {copy.location}</p>
+      <h1>{copy.blog.title}</h1>
+      <p class="blog-description">{copy.blog.description}</p>
+    </header>
+    <section aria-labelledby="blog-index-title">
+      <h2 class="sr-only" id="blog-index-title">{copy.blog.heading}</h2>
+      <PostList posts={posts} locale={locale} />
+    </section>
+  </div>
+</BaseLayout>

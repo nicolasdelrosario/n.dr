@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_NAME, content, paths } from '../data/content';
+// Static hosting serves one 404 for every path, so this page speaks both languages.
+const copy = content.es;
+---
+<BaseLayout copy={copy} title={`404 — ${SITE_NAME}`} description="Página no encontrada. Page not found." alternatePath={paths.en.home} noindex>
+  <section class="hero not-found">
+    <p class="eyebrow">Error 404</p>
+    <h1>Esta página no existe.</h1>
+    <div>
+      <p class="not-found-en" lang="en">This page does not exist.</p>
+      <div class="hero-foot">
+        <a href={paths.es.home}>Ir al inicio <span aria-hidden="true">→</span></a>
+        <a href={paths.es.blog}>Leer el blog <span aria-hidden="true">→</span></a>
+        <a href={paths.en.home} lang="en" hreflang="en">English site <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
